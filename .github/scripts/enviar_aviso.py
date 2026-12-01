@@ -8,6 +8,7 @@ porque o repositório é público e o log também.
 Os destinatários vão em cópia oculta (CCO): quem recebe não vê os e-mails dos outros.
 O e-mail não leva nenhum número do painel, só o aviso, a data e o link.
 """
+import html as htmlmod
 import json
 import os
 import re
@@ -15,7 +16,8 @@ import smtplib
 import ssl
 import sys
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, make_msgid
+from pathlib import Path
 
 
 def ler_destinatarios(texto):
@@ -44,7 +46,72 @@ def formatar_data(iso):
     return f"{dia}/{mes}/{ano}"
 
 
-def montar_mensagem(remetente, data_iso, url):
+MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+            "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+
+# Logo opcional: se o arquivo logo.png estiver na mesma pasta deste script, vai no cabeçalho.
+LOGO_PADRAO = Path(__file__).with_name("logo.png")
+
+# Cores do painel
+AZUL, AZUL_ESCURO, VERMELHO = "#273577", "#141b45", "#e0071a"
+FUNDO, FUNDO_CARD, LINHA = "#f6f7fb", "#f3f4fb", "#e3e5ef"
+TEXTO, TEXTO_SUAVE = "#1a1c26", "#5b5f74"
+FONTE = "'Segoe UI',Roboto,Arial,Helvetica,sans-serif"
+
+
+def mes_ano(iso):
+    ano, mes, _ = iso.split("-")
+    return f"{MESES_PT[int(mes) - 1]} {ano}"
+
+
+def montar_html(data_br, mes_ano_txt, url, cid_logo):
+    u = htmlmod.escape(url, quote=True)
+    if cid_logo:
+        logo = (
+            f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td bgcolor="#ffffff" style="background:#ffffff;border-radius:8px;padding:8px 14px;">'
+            f'<img src="cid:{cid_logo}" alt="KarneKeijo" height="38" '
+            f'style="display:block;height:38px;width:auto;border:0;"></td></tr></table>'
+        )
+    else:
+        logo = ""
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Painel PAD atualizado</title></head>
+<body style="margin:0;padding:0;background:{FUNDO};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:{FUNDO};font-size:1px;">Os dados de {data_br} já estão no painel PAD.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{FUNDO};">
+<tr><td align="center" style="padding:28px 12px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid {LINHA};border-radius:14px;overflow:hidden;">
+    <tr><td bgcolor="{AZUL}" style="background:{AZUL};background-image:linear-gradient(135deg,{AZUL_ESCURO} 0%,{AZUL} 100%);padding:26px 28px;font-family:{FONTE};">
+      {logo}
+      <div style="font-size:11px;letter-spacing:2px;color:#ff3344;font-weight:700;text-transform:uppercase;margin-top:20px;">Dashboard de acompanhamento</div>
+      <div style="font-size:24px;line-height:1.25;color:#ffffff;font-weight:700;margin-top:6px;">Painel de Acompanhamento &middot; PAD <span style="color:#ffd7db;white-space:nowrap;">/ {mes_ano_txt}</span></div>
+    </td></tr>
+    <tr><td height="4" bgcolor="{VERMELHO}" style="background:{VERMELHO};font-size:0;line-height:0;height:4px;">&nbsp;</td></tr>
+    <tr><td style="padding:30px 28px 6px 28px;font-family:{FONTE};color:{TEXTO};">
+      <p style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:{AZUL_ESCURO};">Olá,</p>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:{TEXTO};">O painel de acompanhamento <strong>PAD</strong> foi atualizado. Já dá para consultar os números de <strong>Lojas</strong> e <strong>Distribuição</strong>.</p>
+    </td></tr>
+    <tr><td align="left" style="padding:24px 28px 30px 28px;font-family:{FONTE};">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td bgcolor="{AZUL}" style="background:{AZUL};border-radius:100px;">
+          <a href="{u}" style="display:inline-block;padding:14px 32px;font-family:{FONTE};font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Abrir o painel &rarr;</a>
+        </td>
+      </tr></table>
+      <p style="margin:16px 0 0 0;font-size:12px;line-height:1.5;color:{TEXTO_SUAVE};">Se o botão não abrir, copie este link no navegador:<br><a href="{u}" style="color:{AZUL};">{u}</a></p>
+    </td></tr>
+    <tr><td bgcolor="{FUNDO_CARD}" style="background:{FUNDO_CARD};padding:16px 28px;border-top:1px solid {LINHA};font-family:{FONTE};font-size:12px;line-height:1.5;color:{TEXTO_SUAVE};">
+      Mensagem automática &middot; não é necessário responder.
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>"""
+
+
+def montar_mensagem(remetente, data_iso, url, logo_path=LOGO_PADRAO):
     data_br = formatar_data(data_iso)
     msg = EmailMessage()
     msg["Subject"] = f"Painel PAD atualizado - dados de {data_br}"
@@ -56,17 +123,16 @@ def montar_mensagem(remetente, data_iso, url):
         f"Acesse: {url}\n\n"
         "Esta é uma mensagem automática. Não é necessário responder."
     )
-    msg.add_alternative(
-        "<html><body style=\"font-family:Arial,Helvetica,sans-serif;color:#1a1c26;\">"
-        "<p>Olá,</p>"
-        f"<p>O painel de acompanhamento <strong>PAD</strong> foi atualizado com os dados de <strong>{data_br}</strong>.</p>"
-        f"<p><a href=\"{url}\" style=\"display:inline-block;background:#273577;color:#ffffff;"
-        "padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;\">Abrir o painel</a></p>"
-        f"<p style=\"font-size:12px;color:#5b5f74;\">Ou copie o link: {url}<br>"
-        "Esta é uma mensagem automática. Não é necessário responder.</p>"
-        "</body></html>",
-        subtype="html",
-    )
+    logo_bytes = None
+    try:
+        if logo_path and Path(logo_path).is_file():
+            logo_bytes = Path(logo_path).read_bytes()
+    except OSError:
+        logo_bytes = None  # sem a logo o e-mail sai igual, só sem a imagem
+    cid = make_msgid(domain="painel-pad.local")[1:-1] if logo_bytes else None
+    msg.add_alternative(montar_html(data_br, mes_ano(data_iso), url, cid), subtype="html")
+    if logo_bytes:
+        msg.get_payload()[1].add_related(logo_bytes, maintype="image", subtype="png", cid=f"<{cid}>")
     return msg
 
 
