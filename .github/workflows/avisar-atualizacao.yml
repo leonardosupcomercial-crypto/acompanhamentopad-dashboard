@@ -1,0 +1,39 @@
+name: Avisar atualização por e-mail
+
+# Dispara quando o dados/indice.json é salvo (último passo da sua rotina diária)
+# ou quando você clica em "Run workflow" na aba Actions (aviso manual).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dados/indice.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v6
+
+      - name: Validar o indice.json e descobrir o dia mais recente
+        id: dados
+        run: python3 .github/scripts/enviar_aviso.py --data >> "$GITHUB_OUTPUT"
+
+      - name: Aguardar a publicação do painel
+        run: sleep 75
+
+      - name: Enviar o e-mail
+        env:
+          SMTP_SERVIDOR: ${{ secrets.SMTP_SERVIDOR }}
+          SMTP_PORTA: ${{ secrets.SMTP_PORTA }}
+          SMTP_USUARIO: ${{ secrets.SMTP_USUARIO }}
+          SMTP_SENHA: ${{ secrets.SMTP_SENHA }}
+          EMAIL_REMETENTE: ${{ secrets.EMAIL_REMETENTE }}
+          EMAIL_DESTINATARIOS: ${{ secrets.EMAIL_DESTINATARIOS }}
+          DATA_ISO: ${{ steps.dados.outputs.data }}
+          URL_PAINEL: https://leonardosupcomercial-crypto.github.io/acompanhamentopad-dashboard/
+        run: python3 .github/scripts/enviar_aviso.py
