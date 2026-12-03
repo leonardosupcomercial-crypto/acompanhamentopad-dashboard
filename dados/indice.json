@@ -1,22 +1,6 @@
 {
      "arquivos": [
-          { "data": "2026-11-05", "arquivo": "dados/2026-11-05.xlsx" },
-          { "data": "2026-11-06", "arquivo": "dados/2026-11-06.xlsx" },
-          { "data": "2026-11-09", "arquivo": "dados/2026-11-09.xlsx" },
-          { "data": "2026-11-10", "arquivo": "dados/2026-11-10.xlsx" },
-          { "data": "2026-11-11", "arquivo": "dados/2026-11-11.xlsx" },
-          { "data": "2026-11-12", "arquivo": "dados/2026-11-12.xlsx" },
-          { "data": "2026-11-13", "arquivo": "dados/2026-11-13.xlsx" },
-          { "data": "2026-11-16", "arquivo": "dados/2026-11-16.xlsx" },
-          { "data": "2026-11-17", "arquivo": "dados/2026-11-17.xlsx" },
-          { "data": "2026-11-18", "arquivo": "dados/2026-11-18.xlsx" },
-          { "data": "2026-11-19", "arquivo": "dados/2026-11-19.xlsx" },
-          { "data": "2026-11-23", "arquivo": "dados/2026-11-23.xlsx" },
-          { "data": "2026-11-24", "arquivo": "dados/2026-11-24.xlsx" },
-          { "data": "2026-11-25", "arquivo": "dados/2026-11-25.xlsx" },
-          { "data": "2026-11-26", "arquivo": "dados/2026-11-26.xlsx" },
-          { "data": "2026-11-27", "arquivo": "dados/2026-11-27.xlsx" },
-          { "data": "2026-11-30", "arquivo": "dados/2026-11-30.xlsx" },
-          { "data": "2026-12-01", "arquivo": "dados/2026-12-01.xlsx" }
+          { "data": "2026-11-03", "arquivo": "dados/2026-12-03.xlsx" },
+
      ]
    }
