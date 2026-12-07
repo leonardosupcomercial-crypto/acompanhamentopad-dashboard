@@ -1,7 +1,8 @@
 {
      "arquivos": [
           { "data": "2026-12-03", "arquivo": "dados/2026-12-03.xlsx" },
-          { "data": "2026-12-04", "arquivo": "dados/2026-12-04.xlsx" }
+          { "data": "2026-12-04", "arquivo": "dados/2026-12-04.xlsx" },
+          { "data": "2026-12-07", "arquivo": "dados/2026-12-07.xlsx" }
 
      ]
    }
